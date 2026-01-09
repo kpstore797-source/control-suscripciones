@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Suscripciones</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #fff;
+  padding: 20px;
+}
+h1 { text-align: center; }
+
+.card {
+  background: #1e1e1e;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  background: #4caf50;
+  color: white;
+  font-size: 16px;
+}
+
+.cuenta {
+  border-bottom: 1px solid #333;
+  padding: 10px 0;
+}
+
+.total {
+  text-align: center;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📺 Control de Suscripciones</h1>
+
+<div class="card">
+  <h3>➕ Agregar cuenta</h3>
+
+  <select id="servicio">
+    <option>Netflix</option>
+    <option>Prime Video</option>
+    <option>Disney+</option>
+    <option>Max</option>
+  </select>
+
+  <input id="nombre" placeholder="Nombre de la cuenta">
+  <input id="fecha" type="date">
+  <input id="precio" type="number" placeholder="Precio">
+
+  <button id="guardarBtn">Guardar</button>
+</div>
+
+<div class="card total">
+  💰 Total mensual: $<span id="total">0</span>
+</div>
+
+<div class="card">
+  <h3>📅 Cuentas</h3>
+  <div id="lista"></div>
+</div>
+
+<script>
+let cuentas = JSON.parse(localStorage.getItem("cuentas")) || [];
+
+const servicio = document.getElementById("servicio");
+const nombre = document.getElementById("nombre");
+const fecha = document.getElementById("fecha");
+const precio = document.getElementById("precio");
+const lista = document.getElementById("lista");
+const totalSpan = document.getElementById("total");
+
+document.getElementById("guardarBtn").addEventListener("click", () => {
+  if (!nombre.value || !fecha.value || !precio.value) {
+    alert("Completá todos los campos");
+    return;
+  }
+
+  cuentas.push({
+    servicio: servicio.value,
+    nombre: nombre.value,
+    fecha: fecha.value,
+    precio: Number(precio.value)
+  });
+
+  localStorage.setItem("cuentas", JSON.stringify(cuentas));
+
+  nombre.value = "";
+  precio.value = "";
+
+  mostrar();
+});
+
+function mostrar() {
+  lista.innerHTML = "";
+  let total = 0;
+
+  cuentas.forEach(c => {
+    total += c.precio;
+    lista.innerHTML += `
+      <div class="cuenta">
+        <strong>${c.servicio}</strong><br>
+        ${c.nombre}<br>
+        📅 ${c.fecha} — 💰 $${c.precio}
+      </div>
+    `;
+  });
+
+  totalSpan.textContent = total;
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
